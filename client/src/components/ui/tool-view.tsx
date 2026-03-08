@@ -5,6 +5,7 @@ import { Button } from "./button";
 import { Input } from "./input";
 import { JsonDisplay } from "./json-display";
 import { ScoreGauge } from "./score-gauge";
+import { useT } from "@/hooks/use-language";
 
 interface ToolViewProps {
   title: string;
@@ -26,6 +27,7 @@ export function ToolView({
   renderCustomVisual
 }: ToolViewProps) {
   const [query, setQuery] = useState("");
+  const t = useT();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -70,10 +72,10 @@ export function ToolView({
               {mutation.isPending ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  ANALYZING
+                  {t("tool.analyzing", "АНАЛИЗ...")}
                 </>
               ) : (
-                "EXECUTE"
+                t("tool.execute", "ЗАПУСТИТЬ")
               )}
             </Button>
           </div>
@@ -92,7 +94,9 @@ export function ToolView({
               className="flex flex-col items-center justify-center py-20 text-muted-foreground/50 border border-dashed border-border/50 rounded-2xl bg-secondary/10"
             >
               <Activity className="w-12 h-12 mb-4 opacity-20" />
-              <p className="font-mono text-sm tracking-widest uppercase">System Ready / Awaiting Input</p>
+              <p className="font-mono text-sm tracking-widest uppercase">
+                {t("tool.idle", "Система готова / Ожидание ввода")}
+              </p>
             </motion.div>
           )}
 
@@ -108,7 +112,9 @@ export function ToolView({
                 <div className="w-16 h-16 border-4 border-primary/20 border-t-primary rounded-full animate-spin"></div>
                 <Shield className="w-6 h-6 text-primary absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 animate-pulse" />
               </div>
-              <p className="mt-6 font-mono text-primary neon-text tracking-widest text-sm">ESTABLISHING CONNECTION...</p>
+              <p className="mt-6 font-mono text-primary neon-text tracking-widest text-sm">
+                {t("tool.loading", "УСТАНОВКА СОЕДИНЕНИЯ...")}
+              </p>
             </motion.div>
           )}
 
@@ -127,7 +133,7 @@ export function ToolView({
                       <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full blur-3xl -mr-10 -mt-10"></div>
                       <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
                         <Activity className="w-5 h-5 text-primary" />
-                        Threat Analysis
+                        {t("tool.threatAnalysis", "Анализ риска")}
                       </h3>
                       <ScoreGauge 
                         score={scoreData.score} 
@@ -137,20 +143,22 @@ export function ToolView({
                     </div>
                   )}
                   {renderCustomVisual && (
-                    <div className="md:col-span-1">
+                    <div className={scoreData ? "md:col-span-1" : "md:col-span-2"}>
                       {renderCustomVisual(mutation.data)}
                     </div>
                   )}
                 </div>
               )}
 
-              {/* Raw Data Output */}
+              {/* Подробные данные */}
               <div className="space-y-2">
-                <h3 className="text-sm font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2 pl-1">
-                  <div className="w-2 h-2 rounded-full bg-primary animate-pulse"></div>
-                  Raw Telemetry
+                <h3 className="text-sm font-semibold text-muted-foreground flex items-center gap-2 pl-1">
+                  <div className="w-1.5 h-1.5 rounded-full bg-primary/80"></div>
+                  {t("tool.resultDetails", "Подробности результата")}
                 </h3>
-                <JsonDisplay data={mutation.data} />
+                <div className="rounded-xl border border-border/60 bg-card/40 shadow-sm overflow-hidden">
+                  <JsonDisplay data={mutation.data} />
+                </div>
               </div>
             </motion.div>
           )}

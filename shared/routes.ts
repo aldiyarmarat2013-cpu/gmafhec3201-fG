@@ -67,16 +67,6 @@ export const api = {
         500: errorSchemas.serverError
       }
     },
-    usernameSearch: {
-      method: "POST" as const,
-      path: "/api/lookup/username-search" as const,
-      input: z.object({ value: z.string() }),
-      responses: {
-        200: z.any(),
-        400: errorSchemas.badRequest,
-        500: errorSchemas.serverError
-      }
-    },
     proxyDetection: {
       method: "POST" as const,
       path: "/api/lookup/proxy-detection" as const,
@@ -87,12 +77,37 @@ export const api = {
         500: errorSchemas.serverError
       }
     },
-    breachCheck: {
+    universal: {
       method: "POST" as const,
-      path: "/api/lookup/breach-check" as const,
+      path: "/api/lookup/universal" as const,
       input: z.object({ value: z.string() }),
       responses: {
         200: z.any(),
+        400: errorSchemas.badRequest,
+        500: errorSchemas.serverError
+      }
+    },
+    sherlock: {
+      method: "POST" as const,
+      path: "/api/lookup/sherlock" as const,
+      input: z.object({ value: z.string() }),
+      responses: {
+        200: z.any(),
+        400: errorSchemas.badRequest,
+        500: errorSchemas.serverError
+      }
+    },
+  },
+  chat: {
+    exposerAI: {
+      method: "POST" as const,
+      path: "/api/chat" as const,
+      input: z.object({
+        messages: z.array(z.object({ role: z.enum(["user", "assistant", "system"]), content: z.string() })),
+        system: z.string().optional(),
+      }),
+      responses: {
+        200: z.object({ reply: z.string() }),
         400: errorSchemas.badRequest,
         500: errorSchemas.serverError
       }

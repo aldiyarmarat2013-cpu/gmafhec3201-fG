@@ -5,6 +5,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AppLayout } from "@/components/layout/app-layout";
 import NotFound from "@/pages/not-found";
+import { LanguageProvider } from "@/hooks/use-language";
+import { ThemeProvider } from "@/hooks/use-theme";
 
 // Pages
 import Dashboard from "@/pages/dashboard";
@@ -13,24 +15,26 @@ import IpTool from "@/pages/tool-ip";
 import ReverseIpTool from "@/pages/tool-revip";
 import NickTool from "@/pages/tool-nick";
 import EmailTool from "@/pages/tool-email";
-import UsernameTool from "@/pages/tool-username";
 import ProxyTool from "@/pages/tool-proxy";
-import BreachTool from "@/pages/tool-breach";
+import UniversalSearchTool from "@/pages/tool-universal";
 import SettingsPage from "@/pages/settings";
+import ManualsPage from "@/pages/manuals";
+import ExposerAIPage from "@/pages/exposer-ai";
 
 function Router() {
   return (
     <AppLayout>
       <Switch>
         <Route path="/" component={Dashboard}/>
+        <Route path="/manuals" component={ManualsPage}/>
+        <Route path="/exposer-ai" component={ExposerAIPage}/>
         <Route path="/phone" component={PhoneTool}/>
         <Route path="/ip" component={IpTool}/>
         <Route path="/revip" component={ReverseIpTool}/>
         <Route path="/nick" component={NickTool}/>
         <Route path="/email" component={EmailTool}/>
-        <Route path="/username-search" component={UsernameTool}/>
         <Route path="/proxy-detection" component={ProxyTool}/>
-        <Route path="/breach-check" component={BreachTool}/>
+        <Route path="/universal" component={UniversalSearchTool}/>
         <Route path="/settings" component={SettingsPage}/>
         <Route component={NotFound} />
       </Switch>
@@ -41,10 +45,14 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <Router />
-      </TooltipProvider>
+      <ThemeProvider>
+        <LanguageProvider>
+          <TooltipProvider>
+            <Toaster />
+            <Router />
+          </TooltipProvider>
+        </LanguageProvider>
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }

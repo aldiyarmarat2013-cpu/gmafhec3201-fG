@@ -1,18 +1,54 @@
-import { Settings, Shield, HardDrive, Terminal } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Settings, Shield, HardDrive, Globe, Sun } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
+import { useLanguage, useT } from "@/hooks/use-language";
+import { useTheme } from "@/hooks/use-theme";
+import { useQueryClient } from "@tanstack/react-query";
 
 export default function SettingsPage() {
   const { toast } = useToast();
+  const { language, setLanguage } = useLanguage();
+  const { theme, setTheme } = useTheme();
+  const t = useT();
+  const queryClient = useQueryClient();
 
   const handleClearCache = () => {
+    try {
+      queryClient.clear();
+    } catch {
+      // ignore
+    }
+
+    try {
+      if (typeof window !== "undefined") {
+        window.localStorage.clear();
+        window.sessionStorage.clear();
+      }
+    } catch {
+      // ignore
+    }
+
     toast({
-      title: "Cache Purged",
-      description: "Local temporary storage has been securely cleared.",
+      title: t("settings.cache.clearedTitle", "Кэш очищен"),
+      description: t(
+        "settings.cache.clearedDesc",
+        "Локальные данные и история на этом устройстве очищены.",
+      ),
     });
   };
 
@@ -22,65 +58,112 @@ export default function SettingsPage() {
         <div className="inline-flex items-center justify-center p-3 bg-secondary rounded-2xl border border-border mb-4">
           <Settings className="w-8 h-8 text-foreground" />
         </div>
-        <h1 className="text-3xl md:text-4xl font-bold tracking-tight">System Configuration</h1>
-        <p className="text-muted-foreground text-lg">Manage workspace preferences, security protocols, and visual modes.</p>
+        <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
+          {t("settings.title", "Настройки системы")}
+        </h1>
+        <p className="text-muted-foreground text-lg">
+          {t(
+            "settings.subtitle",
+            "Управление параметрами рабочего места и приватностью.",
+          )}
+        </p>
       </div>
 
       <div className="grid gap-6">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.05 }}
+        >
           <Card className="bg-card/50 backdrop-blur-sm border-border/50">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Terminal className="w-5 h-5 text-primary" />
-                Interface Settings
+                <Sun className="w-5 h-5 text-primary" />
+                {t("settings.theme.sectionTitle", "Тема оформления")}
               </CardTitle>
-              <CardDescription>Customize the tactical display.</CardDescription>
+              <CardDescription>
+                {t("settings.theme.sectionDesc", "Светлая или тёмная тема интерфейса.")}
+              </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="flex items-center justify-between">
-                <div className="space-y-0.5">
-                  <Label className="text-base">Terminal Scanlines</Label>
-                  <p className="text-sm text-muted-foreground">Toggle CRT monitor effect overlay.</p>
-                </div>
-                <Switch defaultChecked />
-              </div>
-              <div className="flex items-center justify-between">
-                <div className="space-y-0.5">
-                  <Label className="text-base">High Contrast Data</Label>
-                  <p className="text-sm text-muted-foreground">Force JSON outputs to maximum brightness.</p>
-                </div>
-                <Switch />
-              </div>
+            <CardContent>
+              <Select value={theme} onValueChange={(v) => setTheme(v as "light" | "dark")}>
+                <SelectTrigger className="w-[200px]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="light">{t("settings.theme.light", "Светлая")}</SelectItem>
+                  <SelectItem value="dark">{t("settings.theme.dark", "Тёмная")}</SelectItem>
+                </SelectContent>
+              </Select>
             </CardContent>
           </Card>
         </motion.div>
 
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+        >
+          <Card className="bg-card/50 backdrop-blur-sm border-border/50">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Globe className="w-5 h-5 text-primary" />
+                {t(
+                  "settings.language.sectionTitle",
+                  "Язык интерфейса",
+                )}
+              </CardTitle>
+              <CardDescription>
+                {t(
+                  "settings.language.sectionDesc",
+                  "Выберите язык интерфейса приложения.",
+                )}
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Select value={language} onValueChange={(v) => setLanguage(v as "ru" | "en")}>
+                <SelectTrigger className="w-[200px]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="ru">{t("settings.language.russian", "Русский")}</SelectItem>
+                  <SelectItem value="en">{t("settings.language.english", "English")}</SelectItem>
+                </SelectContent>
+              </Select>
+            </CardContent>
+          </Card>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.15 }}
+        >
           <Card className="bg-card/50 backdrop-blur-sm border-border/50">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Shield className="w-5 h-5 text-primary" />
-                Security & Privacy
+                {t(
+                  "settings.cache.sectionTitle",
+                  "Кэш и локальные данные",
+                )}
               </CardTitle>
-              <CardDescription>Manage how your session data is handled.</CardDescription>
+              <CardDescription>
+                {t(
+                  "settings.cache.sectionDesc",
+                  "Очистить историю, кеш ответов и локальные настройки.",
+                )}
+              </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="flex items-center justify-between">
-                <div className="space-y-0.5">
-                  <Label className="text-base">Strict Obfuscation</Label>
-                  <p className="text-sm text-muted-foreground">Route all internal API requests through anonymizer.</p>
-                </div>
-                <Switch defaultChecked />
-              </div>
-              <div className="flex items-center justify-between">
-                <div className="space-y-0.5">
-                  <Label className="text-base text-destructive">Purge Local Cache</Label>
-                  <p className="text-sm text-muted-foreground">Delete all temporary UI states and saved preferences.</p>
-                </div>
-                <Button variant="destructive" onClick={handleClearCache} className="gap-2">
-                  <HardDrive className="w-4 h-4" /> Purge
-                </Button>
-              </div>
+            <CardContent className="flex items-center justify-between gap-4 flex-wrap">
+              <Button
+                variant="destructive"
+                onClick={handleClearCache}
+                className="gap-2"
+              >
+                <HardDrive className="w-4 h-4" />{" "}
+                {t("settings.cache.button", "Очистить кэш")}
+              </Button>
             </CardContent>
           </Card>
         </motion.div>

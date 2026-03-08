@@ -1,8 +1,8 @@
 import { Link, useLocation } from "wouter";
 import { 
-  Phone, Globe, MapPin, User, Mail, UserSearch, 
-  ShieldAlert, Fingerprint, Settings, History,
-  Terminal, Home
+  Phone, Globe, MapPin, User, Mail, 
+  Fingerprint, Settings, History,
+  Terminal, Home, BookOpen, Bot, Search, Database
 } from "lucide-react";
 import {
   Sidebar,
@@ -19,35 +19,37 @@ import {
 import { useSearchHistory } from "@/hooks/use-osint";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { format } from "date-fns";
+import { useT } from "@/hooks/use-language";
 
 const navGroups = [
   {
-    label: "Main",
+    labelKey: "nav.main",
     items: [
-      { title: "Dashboard", url: "/", icon: Home },
+      { titleKey: "nav.dashboard", url: "/", icon: Home },
+      { titleKey: "nav.exposerAI", url: "/exposer-ai", icon: Bot },
     ]
   },
   {
-    label: "Core Tools",
+    labelKey: "nav.coreTools",
     items: [
-      { title: "Phone Lookup", url: "/phone", icon: Phone },
-      { title: "IP Geolocation", url: "/ip", icon: MapPin },
-      { title: "Reverse IP", url: "/revip", icon: Globe },
-      { title: "Email Intel", url: "/email", icon: Mail },
-      { title: "Nickname Trace", url: "/nick", icon: User },
+      { titleKey: "nav.phoneLookup", url: "/phone", icon: Phone },
+      { titleKey: "nav.ipGeo", url: "/ip", icon: MapPin },
+      { titleKey: "nav.reverseIp", url: "/revip", icon: Globe },
+      { titleKey: "nav.emailIntel", url: "/email", icon: Mail },
+      { titleKey: "nav.nickTrace", url: "/nick", icon: User },
     ]
   },
   {
-    label: "OSINT Intelligence",
+    labelKey: "nav.deanonymization",
     items: [
-      { title: "Username Search", url: "/username-search", icon: UserSearch },
-      { title: "Breach Check", url: "/breach-check", icon: ShieldAlert },
+      { titleKey: "nav.proxyDetection", url: "/proxy-detection", icon: Fingerprint },
+      { titleKey: "nav.databaseSearch", url: "/universal", icon: Database },
     ]
   },
   {
-    label: "Deanonymization",
+    labelKey: "nav.resources",
     items: [
-      { title: "Proxy Detection", url: "/proxy-detection", icon: Fingerprint },
+      { titleKey: "nav.manuals", url: "/manuals", icon: BookOpen },
     ]
   },
 ];
@@ -55,6 +57,7 @@ const navGroups = [
 export function AppSidebar() {
   const [location] = useLocation();
   const { data: history } = useSearchHistory();
+  const t = useT();
 
   return (
     <Sidebar className="border-r border-border bg-sidebar">
@@ -72,16 +75,16 @@ export function AppSidebar() {
 
       <SidebarContent>
         {navGroups.map((group) => (
-          <SidebarGroup key={group.label}>
+          <SidebarGroup key={group.labelKey}>
             <SidebarGroupLabel className="text-xs uppercase tracking-wider text-muted-foreground/70 font-bold mb-1">
-              {group.label}
+              {t(group.labelKey, group.labelKey)}
             </SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
                 {group.items.map((item) => {
                   const isActive = location === item.url;
                   return (
-                    <SidebarMenuItem key={item.title}>
+                    <SidebarMenuItem key={item.url}>
                       <SidebarMenuButton 
                         asChild 
                         isActive={isActive}
@@ -89,7 +92,9 @@ export function AppSidebar() {
                       >
                         <Link href={item.url} className="flex items-center gap-3">
                           <item.icon className="w-4 h-4" />
-                          <span className="font-medium">{item.title}</span>
+                          <span className="font-medium">
+                            {t(item.titleKey, item.titleKey)}
+                          </span>
                         </Link>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
@@ -104,13 +109,15 @@ export function AppSidebar() {
 
         <SidebarGroup>
           <SidebarGroupLabel className="flex items-center gap-2 text-xs uppercase tracking-wider text-muted-foreground/70 font-bold mb-2">
-            <History className="w-3 h-3" /> Recent Queries
+            <History className="w-3 h-3" /> {t("nav.recentQueries", "Recent Queries")}
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <ScrollArea className="h-[200px] w-full px-2">
               <div className="space-y-1">
                 {(!history || history.length === 0) ? (
-                  <p className="text-xs text-muted-foreground italic px-2 py-4 text-center">No recent activity</p>
+                  <p className="text-xs text-muted-foreground italic px-2 py-4 text-center">
+                    {t("nav.noHistory", "No recent activity")}
+                  </p>
                 ) : (
                   history.slice(0, 10).map((log) => (
                     <div key={log.id} className="text-xs py-2 px-3 rounded-md hover:bg-secondary/50 cursor-default transition-colors group">
@@ -137,7 +144,7 @@ export function AppSidebar() {
               <SidebarMenuButton asChild className="text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground">
                 <Link href="/settings" className="flex items-center gap-3">
                   <Settings className="w-4 h-4" />
-                  <span>Settings</span>
+                  <span>{t("nav.settings", "Settings")}</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>

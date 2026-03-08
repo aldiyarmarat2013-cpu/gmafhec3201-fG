@@ -32,8 +32,15 @@ function createLookupMutation<T extends keyof typeof api.lookup>(endpointKey: T)
         });
 
         if (!res.ok) {
-          const errorText = await res.text();
-          throw new Error(errorText || "An error occurred during lookup");
+          let message = "An error occurred during lookup";
+          try {
+            const json = await res.json();
+            message = json.error || json.message || message;
+          } catch {
+            const text = await res.text();
+            if (text) message = text;
+          }
+          throw new Error(message);
         }
         
         // Use z.any() parser or standard json parsing based on route def
@@ -59,6 +66,6 @@ export const useIpLookup = createLookupMutation("ip");
 export const useReverseIpLookup = createLookupMutation("reverseIp");
 export const useNickLookup = createLookupMutation("nick");
 export const useEmailLookup = createLookupMutation("email");
-export const useUsernameSearch = createLookupMutation("usernameSearch");
 export const useProxyDetection = createLookupMutation("proxyDetection");
-export const useBreachCheck = createLookupMutation("breachCheck");
+export const useUniversalLookup = createLookupMutation("universal");
+export const useSherlockLookup = createLookupMutation("sherlock");

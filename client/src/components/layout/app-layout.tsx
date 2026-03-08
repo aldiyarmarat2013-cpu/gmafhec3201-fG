@@ -47,6 +47,11 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             <div className="container p-6 md:p-8 lg:p-12 mx-auto pb-24">
               {children}
             </div>
+
+            {/* Watermark */}
+            <div className="fixed bottom-2 right-4 text-[10px] font-mono text-muted-foreground/40 tracking-widest select-none pointer-events-none z-0">
+              by Kairo
+            </div>
           </main>
         </div>
       </div>

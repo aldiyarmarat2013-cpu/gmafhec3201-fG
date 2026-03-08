@@ -91,10 +91,14 @@
   }
   body {
     @apply bg-background text-foreground font-sans antialiased;
-    /* Subtle terminal scanline effect */
-    background-image: linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-    background-size: 32px 32px;
+    /* Subtle grid - darker in dark mode, lighter in light */
+    background-image: linear-gradient(rgba(128, 128, 128, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(128, 128, 128, 0.04) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  .light body {
+    background-image: linear-gradient(rgba(0, 0, 0, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 0, 0, 0.03) 1px, transparent 1px);
   }
   
   h1, h2, h3, h4, h5, h6 {
